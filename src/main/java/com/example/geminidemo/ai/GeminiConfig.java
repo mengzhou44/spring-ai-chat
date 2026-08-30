@@ -1,42 +1,33 @@
 package com.example.geminidemo.ai;
 
-import dev.langchain4j.service.AiServices;
-import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.memory.ChatMemory;
-import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
-
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.ChatMemoryRepository;
+import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 
 @Configuration
 public class GeminiConfig {
 
     @Bean
-        public ChatModel chatModel(
-            @Value("${gemini.api-key}") String apiKey,
-            @Value("${gemini.model:gemini-1.5-flash}") String modelName
-    ) {
-        return GoogleAiGeminiChatModel.builder()
-                .apiKey(apiKey)
-                .modelName(modelName)
+    public ChatMemoryRepository chatMemoryRepository() {
+        return new InMemoryChatMemoryRepository();
+    }
+
+    @Bean
+    public ChatMemory chatMemory(ChatMemoryRepository chatMemoryRepository) {
+        return MessageWindowChatMemory.builder()
+                .chatMemoryRepository(chatMemoryRepository)
+                .maxMessages(20)
                 .build();
     }
 
-   private final Map<Object, ChatMemory> memoryStore = new ConcurrentHashMap<>();
-
     @Bean
-    public ChatAssistant chatAssistant(ChatModel chatModel) {
-        return AiServices.builder(ChatAssistant.class)
-                .chatModel(chatModel)
-                .chatMemoryProvider(memoryId ->
-                  memoryStore.computeIfAbsent(memoryId, id ->
-                    MessageWindowChatMemory.withMaxMessages(20)))
-                .build();
+    public ChatClient chatClient(ChatModel chatModel) {
+        return ChatClient.builder(chatModel).build();
     }
 }

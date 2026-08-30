@@ -1,14 +1,14 @@
-# Chat (Spring Boot + LangChain4j)
+# Chat (Spring Boot + Spring AI + Google GenAI)
 
-A minimal Java Spring Boot project in `ai/chat` that accepts a user prompt and returns a Gemini response through LangChain4j.
+A minimal Java Spring Boot project that accepts a user prompt and returns a Gemini response through Spring AI using the Google GenAI API.
 
 ## Prerequisites
 
 - Java 17+
 - Maven 3.9+
-- Gemini API key
+- Gemini API key from Google AI Studio
 
-## Configure API Key (.env)
+## Configure Environment (.env)
 
 ```bash
 cat > .env << 'EOF'
@@ -29,11 +29,11 @@ mvn spring-boot:run
 ```bash
 curl -X POST http://localhost:8080/api/chat \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"What is capital of China?"}'
+  -d '{"sessionId":"u1","prompt":"What is capital of China?"}'
 ```
 
 Example response:
 
 ```json
-{"answer":"Hello! Nice to meet you."}
+{"answer":"The capital of China is Beijing."}
 ```
