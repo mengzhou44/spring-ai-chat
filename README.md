@@ -1,6 +1,14 @@
-# Chat (Spring Boot + Spring AI + Google GenAI)
+# Chat-RAG (Spring Boot + Spring AI + Gemini + In-Memory Vector Store)
 
-A minimal Java Spring Boot project that accepts a user prompt and returns a Gemini response through Spring AI using the Google GenAI API.
+This is a cloned version of the original `chat` app with Retrieval-Augmented Generation (RAG) added.
+
+What is included:
+
+- Chat memory (multi-turn conversation context)
+- In-memory vector database (`SimpleVectorStore`)
+- PDF knowledge-base ingestion on app startup
+- Embedding + indexing at startup
+- Retrieval advisor automatically added to chat calls
 
 ## Prerequisites
 
@@ -18,11 +26,46 @@ EOF
 
 The app loads `.env` automatically via Spring config import in `application.yaml`.
 
+## Knowledge Base PDF
+
+Default location:
+
+- `src/main/resources/knowledge-base/knowledge-base.pdf`
+
+The app reads this PDF at startup and indexes it into an in-memory vector store.
+
+If you want a different location, set this in `application.yaml`:
+
+```yaml
+app:
+  rag:
+    enabled: true
+    knowledge-base: classpath:knowledge-base/knowledge-base.pdf
+```
+
+You can also point to a local file path, for example:
+
+```yaml
+app:
+  rag:
+    knowledge-base: file:/absolute/path/to/your/file.pdf
+```
+
+### Included Sample PDF (about 60 pages)
+
+The project already includes a generated PDF at:
+
+- `src/main/resources/knowledge-base/knowledge-base.pdf`
+
+This file is license-safe for local testing and is in your requested 50-100 page range.
+
 ## Run
 
 ```bash
 mvn spring-boot:run
 ```
+
+On startup, logs will show the number of pages/chunks indexed.
 
 ## Test Endpoint
 

@@ -1,13 +1,23 @@
 server:
   port: 8080
 
+app:
+  rag:
+    enabled: true
+    knowledge-base: classpath:knowledge-base/resume.pdf
+
 spring:
   config:
     import: optional:file:.env[.properties]
   ai:
+    model:
+      embedding:
+        text: google-genai
     google:
       genai:
         api-key: ${GEMINI_API_KEY:}
+        embedding:
+          api-key: ${GEMINI_API_KEY:}
         chat:
           options:
             model: gemini-3.6-flash
