@@ -25,6 +25,18 @@ spring:
     model:
       embedding:
         text: google-genai
+    mcp:
+      client:
+        enabled: true
+        type: SYNC
+        stdio:
+          connections:
+            filesystem:
+              command: npx
+              args:
+                - -y
+                - '@modelcontextprotocol/server-filesystem'
+                - /Users/mengzhou/technologies/spring-ai/chat-rag/DOCUMENTS
     google:
       genai:
         api-key: ${GEMINI_API_KEY:}

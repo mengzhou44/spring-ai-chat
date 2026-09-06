@@ -1,13 +1,21 @@
 package com.example.geminidemo.service;
 
+import com.example.geminidemo.ai.tools.CalculatorTool;
+import com.example.geminidemo.ai.tools.WeatherLookupTool;
+
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +29,11 @@ public class GeminiService {
     private final MessageChatMemoryAdvisor chatMemoryAdvisor;
     private final QuestionAnswerAdvisor questionAnswerAdvisor;
 
-    public GeminiService(ChatClient chatClient, ChatMemory chatMemory, VectorStore vectorStore) {
+    public GeminiService(ChatClient chatClient,
+            ChatMemory chatMemory,
+            VectorStore vectorStore) {
         this.chatClient = chatClient;
+ 
         this.chatMemoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
         this.questionAnswerAdvisor = QuestionAnswerAdvisor.builder(vectorStore).build();
     }
@@ -43,8 +54,9 @@ public class GeminiService {
         if (toolRequest) {
             Instant toolPathStart = Instant.now();
             log.info("=== TOOL PATH === sessionId={}, prompt={}", sessionId, prompt);
+            
             result = chatClient.prompt()
-                    .system("You are a tool-calling assistant. For weather, temperature, forecast, and arithmetic requests, use the available tool and ignore resume or document context. Do not answer from the knowledge base for these requests. Return the tool result directly.")
+                    .system("You are a tool-calling assistant. For weather, temperature, forecast, and arithmetic requests, use the available tool and ignore resume or document context. Do not answer from the knowledge base for these requests. Return the tool result directly. For file system requests, use the filesystem tool if available.")
                     .user(prompt)
                     .call()
                     .content();
@@ -90,11 +102,14 @@ public class GeminiService {
 
         boolean explicitDocumentRead = lower.contains("read ")
                 || lower.contains("open ")
+                || lower.contains("show me ")
                 || lower.contains("document")
                 || lower.contains("file")
                 || lower.contains("summary.md")
                 || lower.contains("plan.md")
-                || lower.contains("README.md");
+                || lower.contains("readme.md")
+                || lower.contains(".md")
+                || lower.contains(".txt");
 
         boolean numericEquation = lower.matches(".*\\d.*[+\\-*/].*\\d.*");
 
