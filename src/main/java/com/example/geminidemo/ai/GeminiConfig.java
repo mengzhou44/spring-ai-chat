@@ -1,6 +1,7 @@
 package com.example.geminidemo.ai;
 
 import com.example.geminidemo.ai.tools.CalculatorTool;
+import com.example.geminidemo.ai.tools.DocumentReaderTool;
 import com.example.geminidemo.ai.tools.WeatherLookupTool;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
@@ -31,9 +32,12 @@ public class GeminiConfig {
     }
 
     @Bean
-    public ChatClient chatClient(ChatModel chatModel, WeatherLookupTool weatherLookupTool, CalculatorTool calculatorTool) {
+    public ChatClient chatClient(ChatModel chatModel,
+            WeatherLookupTool weatherLookupTool,
+            CalculatorTool calculatorTool,
+            DocumentReaderTool documentReaderTool) {
         return ChatClient.builder(chatModel)
-                .defaultTools(weatherLookupTool, calculatorTool)
+                .defaultTools(weatherLookupTool, calculatorTool, documentReaderTool)
                 .build();
     }
 

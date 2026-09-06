@@ -88,8 +88,16 @@ public class GeminiService {
                 || lower.contains("evaluate")
                 || lower.contains("what is") && (lower.contains("+") || lower.contains("-") || lower.contains("*") || lower.contains("/"));
 
+        boolean explicitDocumentRead = lower.contains("read ")
+                || lower.contains("open ")
+                || lower.contains("document")
+                || lower.contains("file")
+                || lower.contains("summary.md")
+                || lower.contains("plan.md")
+                || lower.contains("README.md");
+
         boolean numericEquation = lower.matches(".*\\d.*[+\\-*/].*\\d.*");
 
-        return explicitWeather || explicitMath || numericEquation;
+        return explicitWeather || explicitMath || explicitDocumentRead || numericEquation;
     }
 }
