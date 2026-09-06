@@ -98,6 +98,10 @@ So the final answer is grounded in Meng Zhou's resume rather than a generic AI a
 
 ## Example of a more specific resume question
 
+
+lsof -ti :8080 | xargs kill -9
+
+
 ```bash
 curl -X POST http://localhost:8080/api/chat \
   -H "Content-Type: application/json" \

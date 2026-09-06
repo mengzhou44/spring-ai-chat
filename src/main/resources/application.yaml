@@ -5,11 +5,23 @@ app:
   rag:
     enabled: true
     knowledge-base: classpath:knowledge-base/resume.pdf
+    chunk:
+      size: 500
+      overlap: 150
+      max-token-count: 800
+
+logging:
+  level:
+    root: INFO
+    com.example.geminidemo: DEBUG
+    org.springframework.ai: DEBUG
 
 spring:
   config:
     import: optional:file:.env[.properties]
   ai:
+    retry:
+      max-attempts: 1
     model:
       embedding:
         text: google-genai

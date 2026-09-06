@@ -24,16 +24,22 @@ public class KnowledgeBaseIndexer implements ApplicationRunner {
     private final ResourceLoader resourceLoader;
     private final boolean ragEnabled;
     private final String knowledgeBasePath;
+    private final int chunkSize;
+    private final int chunkOverlap;
 
     public KnowledgeBaseIndexer(
             VectorStore vectorStore,
             ResourceLoader resourceLoader,
             @Value("${app.rag.enabled:true}") boolean ragEnabled,
-            @Value("${app.rag.knowledge-base:classpath:knowledge-base/resume.pdf}") String knowledgeBasePath) {
+            @Value("${app.rag.knowledge-base:classpath:knowledge-base/resume.pdf}") String knowledgeBasePath,
+            @Value("${app.rag.chunk.size:800}") int chunkSize,
+            @Value("${app.rag.chunk.overlap:150}") int chunkOverlap) {
         this.vectorStore = vectorStore;
         this.resourceLoader = resourceLoader;
         this.ragEnabled = ragEnabled;
         this.knowledgeBasePath = knowledgeBasePath;
+        this.chunkSize = chunkSize;
+        this.chunkOverlap = chunkOverlap;
     }
 
     @Override
@@ -49,9 +55,20 @@ public class KnowledgeBaseIndexer implements ApplicationRunner {
         }
 
         List<Document> pages = new PagePdfDocumentReader(resource).get();
-        List<Document> chunks = new TokenTextSplitter().apply(pages);
+        TokenTextSplitter splitter = TokenTextSplitter.builder()
+                .withChunkSize(chunkSize)
+                .withKeepSeparator(false)
+                .build();
+        List<Document> chunks = splitter.apply(pages);
         vectorStore.add(chunks);
 
-        log.info("Indexed knowledge base from {}. pages={}, chunks={}", knowledgeBasePath, pages.size(), chunks.size());
+        log.info(
+            "Indexed knowledge base from {}. pages={}, chunks={}, chunkSize={}, chunkOverlap={}",
+            knowledgeBasePath,
+            pages.size(),
+            chunks.size(),
+            chunkSize,
+            chunkOverlap
+        );
     }
 }
